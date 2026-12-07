@@ -1,25 +1,25 @@
 class TokenscaleCli < Formula
   desc "Command-line entrypoint for the tokenscale dashboard."
   homepage "https://github.com/RobarePruyn/tokenscale"
-  version "0.1.29"
+  version "0.1.30"
   if OS.mac?
     if Hardware::CPU.arm?
-      url "https://github.com/RobarePruyn/tokenscale/releases/download/v0.1.29/tokenscale-cli-aarch64-apple-darwin.tar.xz"
-      sha256 "74fe83c14302bac510af3aff6c93603e5ad27af1649ba6894649a6d3681bed9e"
+      url "https://github.com/RobarePruyn/tokenscale/releases/download/v0.1.30/tokenscale-cli-aarch64-apple-darwin.tar.xz"
+      sha256 "efbb75a79497c5e5e3001bd159c9be429fc0ca1bdd1460100ba4e8bd02762d87"
     end
     if Hardware::CPU.intel?
-      url "https://github.com/RobarePruyn/tokenscale/releases/download/v0.1.29/tokenscale-cli-x86_64-apple-darwin.tar.xz"
-      sha256 "bc10938da4761ff9dc40b9cc3f05d187e4051548f0ec0293573a2b90fd888434"
+      url "https://github.com/RobarePruyn/tokenscale/releases/download/v0.1.30/tokenscale-cli-x86_64-apple-darwin.tar.xz"
+      sha256 "ca3ed8456610d09e4d7378b8bc9eafbe3833eed25ee0e2fc1fc78ccbf47cf0be"
     end
   end
   if OS.linux?
     if Hardware::CPU.arm?
-      url "https://github.com/RobarePruyn/tokenscale/releases/download/v0.1.29/tokenscale-cli-aarch64-unknown-linux-gnu.tar.xz"
-      sha256 "9f0a0fc8da3ff9d8971fbd142014a99a4792c0853828763d84ac87e414aeea8d"
+      url "https://github.com/RobarePruyn/tokenscale/releases/download/v0.1.30/tokenscale-cli-aarch64-unknown-linux-gnu.tar.xz"
+      sha256 "d7b429c2ada6baddcc777a6803a242951a5f5498b9ebbea5cd24db157910fbf4"
     end
     if Hardware::CPU.intel?
-      url "https://github.com/RobarePruyn/tokenscale/releases/download/v0.1.29/tokenscale-cli-x86_64-unknown-linux-gnu.tar.xz"
-      sha256 "c0166effe6a6e4923b769a9a812f1704d81e3d3af532f3f8d5bfb11418bdfc41"
+      url "https://github.com/RobarePruyn/tokenscale/releases/download/v0.1.30/tokenscale-cli-x86_64-unknown-linux-gnu.tar.xz"
+      sha256 "35f743697e01814b8dd9a0a2f6ae97c7c5d3f78cd7c60e9a256046dafa46c23a"
     end
   end
   license "Apache-2.0"
@@ -71,46 +71,4 @@ class TokenscaleCli < Formula
     # sample files.
     pkgshare.install(*leftover_contents) unless leftover_contents.empty?
   end
-  # BEGIN-tokenscale-amendment — see .github/workflows/amend-formula.yml
-  def caveats
-    <<~EOS
-      tokenscale is installed. It is designed to run on demand:
-
-        tokenscale serve        # dashboard at http://127.0.0.1:8787; scans on startup and every minute while running
-
-      Stop it with Ctrl-C when you are done. Nothing runs at login unless you opt in.
-
-      Optional background service (opt in):
-
-        brew services start tokenscale-cli
-
-      The service restarts only after a crash, at most once per 5 minutes. A
-      deliberate refusal (exit code 3: the database was migrated by a newer
-      tokenscale) does not restart; the fix is `brew upgrade tokenscale-cli`.
-
-      Config (created on first run):
-        ~/Library/Application Support/tokenscale/config.toml   (macOS)
-        ~/.config/tokenscale/config.toml                       (Linux)
-
-      Service log (only when running under brew services; WARN level and above):
-        #{var}/log/tokenscale.log
-    EOS
-  end
-
-  service do
-    run [opt_bin/"tokenscale", "serve"]
-    # Restart only after a crash (signal exit), never after a deliberate
-    # non-zero exit such as the schema-newer-than-binary refusal (code 3),
-    # and never more often than every 5 minutes. Incident 2026-10-07:
-    # keep_alive true hot-looped a stale binary 41,095 times and grew a
-    # 529 MB log.
-    keep_alive crashed: true
-    throttle_interval 300
-    environment_variables RUST_LOG: "warn"
-    working_dir HOMEBREW_PREFIX
-    log_path var/"log/tokenscale.log"
-    error_log_path var/"log/tokenscale.log"
-  end
-  # END-tokenscale-amendment
-
 end
